@@ -68,6 +68,7 @@ function ENT:Use(ply)
 		net.Send(ply)
 		scp_330.DeepBleeding(ply)
 		ply:StripWeapons()
+		scp_330.SetHandsVisible(ply, false)
 
 		util.Decal( "Blood", ply:GetPos() - Vector(0, 0, 1), ply:GetPos() + Vector(0, 0, 1), ply )
 

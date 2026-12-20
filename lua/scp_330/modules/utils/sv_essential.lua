@@ -42,9 +42,33 @@ function scp_330.RemoveClientEffect(ply)
 end
 
 
+local HAND_BONES = {}
+for _, side in ipairs({ "L", "R" }) do
+    local prefix = "ValveBiped.Bip01_" .. side .. "_"
+    table.insert(HAND_BONES, prefix .. "Hand")
+    for finger = 0, 4 do
+        -- Finger0 / Finger01 / Finger02, Finger1 / Finger11 / Finger12, ...
+        table.insert(HAND_BONES, prefix .. "Finger" .. finger)
+        table.insert(HAND_BONES, prefix .. "Finger" .. finger .. "1")
+        table.insert(HAND_BONES, prefix .. "Finger" .. finger .. "2")
+    end
+end
+
+-- Hide (or restore) the hands on the player model, visible in third person.
+function scp_330.SetHandsVisible(ply, visible)
+    if (not IsValid(ply)) then return end
+
+    local scale = visible and Vector(1, 1, 1) or Vector(0, 0, 0)
+    for _, boneName in ipairs(HAND_BONES) do
+        local bone = ply:LookupBone(boneName)
+        if (bone) then ply:ManipulateBoneScale(bone, scale) end
+    end
+end
+
 function scp_330.RemoveEffect(ply)
     if (not IsValid(ply)) then return end
 
+    if (ply.SCP330_HandCut) then scp_330.SetHandsVisible(ply, true) end
     ply.SCP330_HandCut = nil
     ply.SCP330_CandyTaken = nil
     timer.Remove("SCP055_DeepBleeding" .. ply:EntIndex())
